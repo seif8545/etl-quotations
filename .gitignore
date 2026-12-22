@@ -7,3 +7,5 @@ q-*.png
 u-*.png
 _*.png
 lawnn/
+
+scripts/email-rates/.env

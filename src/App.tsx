@@ -13,8 +13,9 @@ import type { InvoiceData } from './pages/Invoice'
 import TextBuilder from './pages/TextBuilder'
 import Documents from './pages/Documents'
 import PackageBuilder from './pages/PackageBuilder'
+import Rates from './pages/Rates'
 
-export type Page = 'home' | 'quotation' | 'letter' | 'voucher' | 'invoice' | 'textdoc' | 'packagetext' | 'documents' | 'admin'
+export type Page = 'home' | 'quotation' | 'letter' | 'voucher' | 'invoice' | 'textdoc' | 'packagetext' | 'documents' | 'rates' | 'admin'
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null)
@@ -64,6 +65,9 @@ export default function App() {
         <span className="brand" onClick={home}>Egypt Top Light</span>
         <button className={`nav-link ${page === 'documents' ? 'on' : ''}`} onClick={() => go('documents')}>Documents</button>
         {isAdmin && (
+          <button className={`nav-link ${page === 'rates' ? 'on' : ''}`} onClick={() => go('rates')}>Rates</button>
+        )}
+        {isAdmin && (
           <button className={`nav-link ${page === 'admin' ? 'on' : ''}`} onClick={() => go('admin')}>Admin</button>
         )}
         <span className="spacer" />
@@ -99,6 +103,7 @@ export default function App() {
           uid={session.user.id}
         />
       )}
+      {page === 'rates' && (isAdmin ? <Rates /> : <div className="center-page">Admins only.</div>)}
       {page === 'admin' && (isAdmin ? <Admin /> : <div className="center-page">Admins only.</div>)}
     </div>
   )
