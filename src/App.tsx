@@ -22,6 +22,8 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState<Page>('home')
   const [isAdmin, setIsAdmin] = useState(false)
+  /** Admins, plus anyone with q_profiles.can_view_rates. The database enforces the same rule. */
+  const [canViewRates, setCanViewRates] = useState(false)
   const [editDraft, setEditDraft] = useState<QuotationDraft | undefined>()
   /**
    * An invoice handed over from the Documents list. `saved` present = the Invoice page is
@@ -41,9 +43,12 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (!session) { setIsAdmin(false); return }
-    supabase.from('q_profiles').select('role').eq('id', session.user.id).single()
-      .then(({ data }) => setIsAdmin(data?.role === 'admin'))
+    if (!session) { setIsAdmin(false); setCanViewRates(false); return }
+    supabase.from('q_profiles').select('role, can_view_rates').eq('id', session.user.id).single()
+      .then(({ data }) => {
+        setIsAdmin(data?.role === 'admin')
+        setCanViewRates(data?.role === 'admin' || data?.can_view_rates === true)
+      })
   }, [session])
 
   if (loading) return <div className="center-page">Loading…</div>
@@ -64,7 +69,7 @@ export default function App() {
       <header className="topbar">
         <span className="brand" onClick={home}>Egypt Top Light</span>
         <button className={`nav-link ${page === 'documents' ? 'on' : ''}`} onClick={() => go('documents')}>Documents</button>
-        {isAdmin && (
+        {canViewRates && (
           <button className={`nav-link ${page === 'rates' ? 'on' : ''}`} onClick={() => go('rates')}>Rates</button>
         )}
         {isAdmin && (
@@ -103,7 +108,7 @@ export default function App() {
           uid={session.user.id}
         />
       )}
-      {page === 'rates' && (isAdmin ? <Rates /> : <div className="center-page">Admins only.</div>)}
+      {page === 'rates' && (canViewRates ? <Rates /> : <div className="center-page">You don’t have access to rates.</div>)}
       {page === 'admin' && (isAdmin ? <Admin /> : <div className="center-page">Admins only.</div>)}
     </div>
   )
